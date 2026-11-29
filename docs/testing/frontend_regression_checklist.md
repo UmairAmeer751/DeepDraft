@@ -12,7 +12,7 @@ Record Pass or Fail in each column. Add a screenshot filename for any failure.
 | F3 | Submit brand form with name empty | Inline error, nothing sent | | | | | |
 | F4 | Create a brief | Opens the campaign page | | | | | |
 | F5 | Click Generate | Spinner shown, button disabled, three cards appear | | | | | |
-| F6 | Generate with a forced failure (rate_limited) | Error card with message and Retry | | | | | |
+| F6 | Open campaign 3 and select the failed run in the run switcher (mock mode). With the real backend, set MOCK_FAIL=rate_limited and click Generate | Error card with the rate-limit message and a Retry button | | | | | |
 | F7 | Urdu-mode campaign | Cards right-to-left in Nastaliq font | | | | | |
 | F8 | Type past 280 characters on an X card | Counter red, check fails after save | | | | | |
 | F9 | Edit and save a post | Text and score update; persist after refresh | | | | | |
@@ -24,4 +24,4 @@ Record Pass or Fail in each column. Add a screenshot filename for any failure.
 | F15 | Stop the backend and reload (real mode) | Friendly "cannot reach server" message | | | | | |
 
 Notes: F13 needs the export route (U9 part B). F15 needs VITE_USE_MOCK=false.
-Failures found and how they were fixed:dir docs\testing
+Failures found and how they were fixed:
