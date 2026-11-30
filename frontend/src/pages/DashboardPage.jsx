@@ -50,12 +50,10 @@ export default function DashboardPage() {
 ) : (
   <span className="text-emerald-400 font-medium">online</span>
 )}
-              {health.db && (
+              {health.db && import.meta.env.VITE_USE_MOCK !== 'true' && (
                 <span className="text-gray-500 ml-2">· DB: {health.db}</span>
               )}
-              {import.meta.env.VITE_USE_MOCK === 'true' && (
-                <span className="text-gray-500 ml-2">· mock mode</span>
-              )}
+              
             </span>
           </>
         ) : healthError ? (
