@@ -36,9 +36,20 @@ export default function DashboardPage() {
       <div className="flex items-center gap-3 p-4 rounded-xl bg-gray-900 border border-gray-800">
         {health ? (
           <>
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span
+  className={
+    import.meta.env.VITE_USE_MOCK === 'true'
+      ? 'w-2.5 h-2.5 rounded-full bg-amber-500'
+      : 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse'
+  }
+/>
             <span className="text-sm text-gray-300">
-              Backend <span className="text-emerald-400 font-medium">online</span>
+              Backend{' '}
+{import.meta.env.VITE_USE_MOCK === 'true' ? (
+  <span className="text-amber-400 font-medium">mock mode (sample data, no real backend)</span>
+) : (
+  <span className="text-emerald-400 font-medium">online</span>
+)}
               {health.db && (
                 <span className="text-gray-500 ml-2">· DB: {health.db}</span>
               )}
