@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.api.routes_health import router as health_router
+from app.api.routes_brands import router as brands_router
 
 app = FastAPI(title="DeepDraft API")
 
@@ -14,3 +15,4 @@ app.add_middleware(
 )
 
 app.include_router(health_router, prefix="/api")
+app.include_router(brands_router, prefix="/api")
