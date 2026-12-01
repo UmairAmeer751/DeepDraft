@@ -25,3 +25,5 @@ pytest -q
 Backup: `docker exec deepdraft-db pg_dump -U deepdraft deepdraft > backup.sql`
 
 If Docker does not work on your laptop, install PostgreSQL 16 directly and use the same `DATABASE_URL`.
+
+After every pull that adds a migration, run alembic upgrade head from backend/.
