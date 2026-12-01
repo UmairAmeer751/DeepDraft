@@ -21,7 +21,7 @@ class Brand(Base):
 
     id: Mapped[int] = mapped_column(Integer, Identity(), primary_key=True)
     name: Mapped[str] = mapped_column(String(200), nullable=False)
-    industry: Mapped[str] = mapped_column(String(100), nullable=False)
+    industry: Mapped[str] = mapped_column(String(200), nullable=False)
     audience: Mapped[str] = mapped_column(Text, nullable=False)
     tone: Mapped[list[str]] = mapped_column(
         JSONB,
