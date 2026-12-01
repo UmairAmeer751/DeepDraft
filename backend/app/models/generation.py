@@ -32,7 +32,7 @@ class Campaign(Base):
         nullable=False,
         index=True,
     )
-    topic: Mapped[str] = mapped_column(String(300), nullable=False)
+    topic: Mapped[str] = mapped_column(String(500), nullable=False)
     objective: Mapped[str] = mapped_column(String(50), nullable=False)
     audience: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     key_message: Mapped[str] = mapped_column(Text, nullable=False)
