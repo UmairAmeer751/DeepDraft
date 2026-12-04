@@ -11,25 +11,49 @@ export default function Toast({ type = 'info', message, onClose }) {
   }, [onClose])
 
   const styles = {
-    success: 'bg-emerald-900/80 border-emerald-700 text-emerald-200',
-    error: 'bg-red-950/80 border-red-800 text-red-200',
-    info: 'bg-gray-800/90 border-gray-700 text-gray-200',
+    success: 'bg-success-bg border-success-border text-success',
+    error: 'bg-danger-bg border-danger-border text-danger',
+    info: 'bg-surface border-border-strong text-ink',
   }
 
-  const icons = { success: '✓', error: '✕', info: 'ℹ' }
-
   return (
-    <div className="fixed top-4 right-4 z-50 animate-in fade-in slide-in-from-top-2">
-      <div className={`flex items-center gap-3 px-4 py-3 rounded-xl border shadow-xl backdrop-blur max-w-sm ${styles[type]}`}>
-        <span className="font-bold text-sm shrink-0">{icons[type]}</span>
-        <p className="text-sm">{message}</p>
+    <div className="fixed top-4 right-4 z-50" role="status" aria-live="polite">
+      <div className={`flex items-center gap-3 px-4 py-3 rounded-xl border shadow-[var(--shadow-card-hover)] max-w-sm ${styles[type]}`}>
+        <ToastIcon type={type} />
+        <p className="text-sm font-medium">{message}</p>
         <button
+          type="button"
           onClick={onClose}
-          className="ml-auto text-current opacity-50 hover:opacity-100 shrink-0"
+          aria-label="Dismiss notification"
+          className="ml-auto text-current opacity-70 hover:opacity-100 p-1 rounded-md transition-opacity shrink-0 cursor-pointer"
         >
-          ×
+          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
         </button>
       </div>
     </div>
+  )
+}
+
+function ToastIcon({ type }) {
+  if (type === 'success') {
+    return (
+      <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+      </svg>
+    )
+  }
+  if (type === 'error') {
+    return (
+      <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+      </svg>
+    )
+  }
+  return (
+    <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+    </svg>
   )
 }

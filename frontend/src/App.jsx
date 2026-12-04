@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import Layout from './components/Layout'
+import LandingPage from './pages/LandingPage'
 import DashboardPage from './pages/DashboardPage'
 import BrandsPage from './pages/BrandsPage'
 import BrandFormPage from './pages/BrandFormPage'
@@ -12,8 +13,9 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/" element={<LandingPage />} />
         <Route element={<Layout />}>
-          <Route index element={<DashboardPage />} />
+          <Route path="dashboard" element={<DashboardPage />} />
           <Route path="brands" element={<BrandsPage />} />
           <Route path="brands/new" element={<BrandFormPage />} />
           <Route path="brands/:id/edit" element={<BrandFormPage />} />

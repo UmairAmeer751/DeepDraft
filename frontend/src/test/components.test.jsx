@@ -49,8 +49,9 @@ describe('PostCard character counter', () => {
     const longText = 'a'.repeat(281)
     fireEvent.change(textarea, { target: { value: longText } })
 
-    // Counter must have red colour class
-    expect(counter).toHaveClass('text-red-400')
+    // Counter must indicate over-limit state
+    expect(counter).toHaveAttribute('data-over-limit', 'true')
+    expect(counter).toHaveClass('text-danger')
   })
 
   it('is NOT red when text is within limit', () => {
@@ -59,7 +60,8 @@ describe('PostCard character counter', () => {
     fireEvent.click(screen.getByText('Edit'))
 
     const counter = screen.getByTestId('char-counter')
-    expect(counter).not.toHaveClass('text-red-400')
+    expect(counter).toHaveAttribute('data-over-limit', 'false')
+    expect(counter).not.toHaveClass('text-danger')
   })
 })
 

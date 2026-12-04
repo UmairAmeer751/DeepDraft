@@ -1,18 +1,85 @@
 @import "tailwindcss";
 
-@layer base {
-  :root {
-    --font-sans: 'Inter', system-ui, sans-serif;
-    --font-urdu: 'Noto Nastaliq Urdu', serif;
-  }
+@theme {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-urdu: "Noto Nastaliq Urdu", serif;
 
+  /* Core surfaces */
+  --color-canvas: #fbfbfd;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f5f5f7;
+  --color-surface-dark: #1d1d1f;
+  --color-surface-dark-elevated: #272729;
+
+  /* Subtle single-family background glows */
+  --color-glow-blue: rgba(0, 102, 204, 0.065);
+  --color-glow-indigo: rgba(79, 70, 229, 0.045);
+
+  /* Ink & text (WCAG AA on canvas, surface, and surface-muted) */
+  --color-ink: #1d1d1f;
+  --color-ink-secondary: #515154;
+  --color-ink-muted: #5c5c60;
+
+  /* Primary accent (WCAG AA >= 4.5:1 on white, #f5f5f7, and #eef4ff) */
+  --color-accent: #0066cc;
+  --color-accent-hover: #0052a3;
+  --color-accent-indigo: #4f46e5;
+  --color-accent-tint: #eef4ff;
+  --color-accent-border: #bfd6f6;
+  --color-accent-on-dark: #6cb4ff;
+
+  /* Borders */
+  --color-border: #e5e5ea;
+  --color-border-strong: #d2d2d7;
+
+  /* Semantic */
+  --color-success: #166534;
+  --color-success-bg: #f0fdf4;
+  --color-success-border: #bbf7d0;
+  --color-warning: #92400e;
+  --color-warning-bg: #fffbeb;
+  --color-warning-border: #fde68a;
+  --color-danger: #b91c1c;
+  --color-danger-bg: #fef2f2;
+  --color-danger-border: #fecaca;
+
+  /* Radii & Shadows */
+  --radius-card: 1rem;
+  --radius-control: 0.625rem;
+  --shadow-card: 0 1px 2px rgba(29, 29, 31, 0.04), 0 8px 24px rgba(29, 29, 31, 0.05);
+  --shadow-card-hover: 0 2px 6px rgba(29, 29, 31, 0.06), 0 14px 32px rgba(29, 29, 31, 0.08);
+  --shadow-mockup: 0 24px 60px rgba(29, 29, 31, 0.12), 0 4px 16px rgba(29, 29, 31, 0.06);
+  --shadow-accent: 0 14px 34px -10px rgba(0, 102, 204, 0.48);
+}
+
+@layer base {
   html {
     font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  ::selection {
+    background-color: var(--color-accent-tint);
+    color: var(--color-accent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
 
   .urdu-text {
     font-family: var(--font-urdu);
-    line-height: 2;
+    line-height: 2.1;
     direction: rtl;
   }
 }
@@ -20,5 +87,94 @@
 @layer utilities {
   .scrollbar-thin {
     scrollbar-width: thin;
+  }
+
+  /* Shared minimal single-family gradient background */
+  .app-bg {
+    background-color: var(--color-canvas);
+    background-image:
+      radial-gradient(ellipse 75% 50% at 18% -5%, var(--color-glow-blue), transparent 70%),
+      radial-gradient(ellipse 65% 45% at 85% 8%, var(--color-glow-indigo), transparent 70%);
+    background-attachment: fixed;
+  }
+
+  /* Bidirectional scroll-reveal: visible by default if JS fails */
+  .reveal {
+    transition: opacity 500ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+  }
+
+  .reveal.reveal-from-bottom {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  .reveal.reveal-from-top {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+
+  .reveal.reveal-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Directional route transitions */
+  @keyframes page-enter-forward {
+    from {
+      opacity: 0;
+      transform: translateX(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes page-enter-back {
+    from {
+      opacity: 0;
+      transform: translateX(-14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  .page-enter-forward {
+    animation: page-enter-forward 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .page-enter-back {
+    animation: page-enter-back 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .reveal,
+  .reveal.reveal-from-bottom,
+  .reveal.reveal-from-top,
+  .reveal.reveal-visible {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .page-enter-forward,
+  .page-enter-back {
+    animation: none !important;
   }
 }

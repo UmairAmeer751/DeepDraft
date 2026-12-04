@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../services/api'
+import Button from '../components/Button'
 import Toast from '../components/Toast'
 import { LANGUAGE_MODES, OBJECTIVES } from '../constants/platforms'
 
@@ -33,7 +34,6 @@ export default function NewCampaignPage() {
   useEffect(() => {
     api.listBrands().then((b) => {
       setBrands(b)
-      // If a brand was preselected, prefill its audience
       if (preselectedBrandId) {
         api.getBrand(preselectedBrandId)
           .then((brand) => {
@@ -46,7 +46,6 @@ export default function NewCampaignPage() {
     })
   }, [preselectedBrandId])
 
-  // Auto-fill audience when brand changes
   async function handleBrandChange(brandId) {
     setForm((f) => ({ ...f, brand_id: brandId }))
     clearErr('brand_id')
@@ -115,11 +114,15 @@ export default function NewCampaignPage() {
       {toast && <Toast {...toast} onClose={() => setToast(null)} />}
 
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-white">New campaign</h1>
-        <p className="text-gray-400 text-sm mt-1">Write a brief to generate cross-platform content</p>
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-ink">New campaign</h1>
+        <p className="text-ink-secondary text-sm mt-1">Write a brief to generate cross-platform content</p>
       </div>
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-6">
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className="space-y-6 p-6 sm:p-8 rounded-[var(--radius-card)] bg-surface/95 border border-border shadow-[var(--shadow-card)]"
+      >
         {/* Brand */}
         <Field label="Brand" required error={errors.brand_id}>
           <select
@@ -133,9 +136,9 @@ export default function NewCampaignPage() {
             ))}
           </select>
           {brands.length === 0 && (
-            <p className="mt-1.5 text-xs text-gray-500">
+            <p className="mt-1.5 text-xs text-ink-secondary">
               No brands found.{' '}
-              <a href="/brands/new" className="text-violet-400 hover:underline">Create one first →</a>
+              <Link to="/brands/new" className="text-accent font-medium hover:underline">Create one first →</Link>
             </p>
           )}
         </Field>
@@ -199,7 +202,7 @@ export default function NewCampaignPage() {
 
         {/* Platforms */}
         <Field label="Platforms" required error={errors.platforms} hint="At least one required">
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-4 pt-0.5">
             {PLATFORMS.map((p) => {
               const checked = form.platforms.includes(p.id)
               return (
@@ -208,9 +211,9 @@ export default function NewCampaignPage() {
                     type="checkbox"
                     checked={checked}
                     onChange={() => togglePlatform(p.id)}
-                    className="accent-violet-500 w-4 h-4"
+                    className="accent-accent w-4 h-4"
                   />
-                  <span className="text-sm text-gray-300">{p.label}</span>
+                  <span className="text-sm text-ink">{p.label}</span>
                 </label>
               )
             })}
@@ -219,7 +222,7 @@ export default function NewCampaignPage() {
 
         {/* Language mode */}
         <Field label="Language mode">
-          <div className="flex gap-4 flex-wrap">
+          <div className="flex gap-4 flex-wrap pt-0.5">
             {LANGUAGE_MODES.map((m) => (
               <label key={m.value} className="flex items-center gap-2 cursor-pointer">
                 <input
@@ -228,9 +231,9 @@ export default function NewCampaignPage() {
                   value={m.value}
                   checked={form.language_mode === m.value}
                   onChange={() => set('language_mode', m.value)}
-                  className="accent-violet-500"
+                  className="accent-accent w-4 h-4"
                 />
-                <span className="text-sm text-gray-300">{m.label}</span>
+                <span className="text-sm text-ink">{m.label}</span>
               </label>
             ))}
           </div>
@@ -238,20 +241,12 @@ export default function NewCampaignPage() {
 
         {/* Submit */}
         <div className="flex gap-3 pt-2">
-          <button
-            type="submit"
-            disabled={saving}
-            className="px-6 py-2.5 bg-violet-600 hover:bg-violet-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium rounded-lg transition-colors"
-          >
+          <Button type="submit" variant="primary" size="md" loading={saving}>
             {saving ? 'Creating…' : 'Create campaign →'}
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            className="px-6 py-2.5 bg-gray-800 hover:bg-gray-700 text-gray-300 text-sm font-medium rounded-lg transition-colors"
-          >
+          </Button>
+          <Button type="button" variant="secondary" size="md" onClick={() => navigate(-1)}>
             Cancel
-          </button>
+          </Button>
         </div>
       </form>
     </div>
@@ -261,19 +256,19 @@ export default function NewCampaignPage() {
 function Field({ label, required, hint, error, children }) {
   return (
     <div>
-      <label className="block text-sm font-medium text-gray-300 mb-1.5">
+      <label className="block text-sm font-medium text-ink mb-1.5">
         {label}
-        {required && <span className="text-red-400 ml-1">*</span>}
-        {hint && <span className="text-gray-500 font-normal ml-2 text-xs">{hint}</span>}
+        {required && <span className="text-danger ml-1">*</span>}
+        {hint && <span className="text-ink-secondary font-normal ml-2 text-xs">{hint}</span>}
       </label>
       {children}
-      {error && <p className="mt-1.5 text-xs text-red-400">{error}</p>}
+      {error && <p className="mt-1.5 text-xs font-medium text-danger">{error}</p>}
     </div>
   )
 }
 
 function inputCls(error) {
-  return `w-full px-3 py-2.5 rounded-lg bg-gray-900 border ${
-    error ? 'border-red-600' : 'border-gray-700'
-  } text-gray-100 placeholder-gray-600 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-600 transition-colors`
+  return `w-full px-3.5 py-2.5 rounded-[var(--radius-control)] bg-surface border ${
+    error ? 'border-danger focus:ring-danger/25 focus:border-danger' : 'border-border-strong focus:ring-accent/25 focus:border-accent'
+  } text-ink placeholder:text-ink-muted text-sm focus:outline-none focus:ring-2 transition-colors`
 }
