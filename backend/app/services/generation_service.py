@@ -15,6 +15,7 @@ from app.services.format_rules import (
     normalize_post,
     run_checks,
 )
+from app.services.language_detect import detect_language
 from app.services.llm.base import POSTS_RESPONSE_SCHEMA, ProviderError
 
 
@@ -142,7 +143,15 @@ def generate_for_campaign(
 
         if candidate is not None:
             text, hashtags = normalize_post(candidate.text, candidate.hashtags)
-            checks = run_checks(platform, text, hashtags, prohibited, cta)
+            checks = run_checks(
+                platform,
+                text,
+                hashtags,
+                prohibited,
+                cta,
+                detected_mode=detect_language(text),
+                requested_mode=mode,
+            )
 
         if candidate is None or has_hard_failure(checks):
             reasons = failure_reasons(checks) if candidate is not None else ""
@@ -164,7 +173,15 @@ def generate_for_campaign(
                 text, hashtags = normalize_post(
                     retry_candidate.text, retry_candidate.hashtags
                 )
-                checks = run_checks(platform, text, hashtags, prohibited, cta)
+                checks = run_checks(
+                    platform,
+                    text,
+                    hashtags,
+                    prohibited,
+                    cta,
+                    detected_mode=detect_language(text),
+                    requested_mode=mode,
+                )
                 candidate = retry_candidate
 
         if candidate is None:
