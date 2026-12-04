@@ -1,0 +1,153 @@
+{
+  "id": 3,
+  "campaign_id": 2,
+  "language_mode": "en",
+  "status": "success",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": "generate_v1",
+  "error": null,
+  "latency_ms": 5649,
+  "created_at": "2026-12-04T21:32:09.931106Z",
+  "posts": [
+    {
+      "id": 7,
+      "run_id": 3,
+      "platform": "linkedin",
+      "language_mode": "en",
+      "text": "Winter is finally here in Lahore, and so is our brand new winter menu. We know how hard university assignments get in this weather. That is why our team has crafted cozy new drinks to keep you warm while you study or catch up with friends. Drop by any branch this weekend and try them out.",
+      "hashtags": [
+        "#ChaiJunction",
+        "#LahoreWinter",
+        "#CoffeeAndChai",
+        "#StudentLife",
+        "#NewMenu"
+      ],
+      "char_count": 355,
+      "format_checks": [
+        {
+          "rule": "not_empty",
+          "passed": true,
+          "detail": "ok"
+        },
+        {
+          "rule": "max_chars",
+          "passed": true,
+          "detail": "355/3000"
+        },
+        {
+          "rule": "hashtag_count",
+          "passed": true,
+          "detail": "5/5"
+        },
+        {
+          "rule": "no_prohibited_phrase",
+          "passed": true,
+          "detail": "none found"
+        },
+        {
+          "rule": "cta_present",
+          "passed": true,
+          "detail": "CTA found"
+        }
+      ],
+      "score": null,
+      "edited": false,
+      "publish_status": "draft",
+      "created_at": "2026-12-04T21:32:15.617652Z",
+      "updated_at": "2026-12-04T21:32:15.617652Z"
+    },
+    {
+      "id": 8,
+      "run_id": 3,
+      "platform": "instagram",
+      "language_mode": "en",
+      "text": "New winter drinks are dropping from December 1st. Lahore, get ready for cozy sips and warm vibes all season long. Visit any branch this weekend to try our new seasonal specials. ☕",
+      "hashtags": [
+        "#ChaiJunction",
+        "#Lahore",
+        "#WinterVibes",
+        "#ChaiTime",
+        "#LahoreDiaries"
+      ],
+      "char_count": 240,
+      "format_checks": [
+        {
+          "rule": "not_empty",
+          "passed": true,
+          "detail": "ok"
+        },
+        {
+          "rule": "max_chars",
+          "passed": true,
+          "detail": "240/2200"
+        },
+        {
+          "rule": "hashtag_count",
+          "passed": true,
+          "detail": "5/15"
+        },
+        {
+          "rule": "no_prohibited_phrase",
+          "passed": true,
+          "detail": "none found"
+        },
+        {
+          "rule": "cta_present",
+          "passed": true,
+          "detail": "CTA found"
+        }
+      ],
+      "score": null,
+      "edited": false,
+      "publish_status": "draft",
+      "created_at": "2026-12-04T21:32:15.617652Z",
+      "updated_at": "2026-12-04T21:32:15.617652Z"
+    },
+    {
+      "id": 9,
+      "run_id": 3,
+      "platform": "x",
+      "language_mode": "en",
+      "text": "New winter drinks are here starting December 1st. Lahore, beat the chill with us. Visit any branch this weekend. ☕",
+      "hashtags": [
+        "#ChaiJunction",
+        "#Lahore",
+        "#WinterMenu"
+      ],
+      "char_count": 149,
+      "format_checks": [
+        {
+          "rule": "not_empty",
+          "passed": true,
+          "detail": "ok"
+        },
+        {
+          "rule": "max_chars",
+          "passed": true,
+          "detail": "149/280"
+        },
+        {
+          "rule": "hashtag_count",
+          "passed": true,
+          "detail": "3/3"
+        },
+        {
+          "rule": "no_prohibited_phrase",
+          "passed": true,
+          "detail": "none found"
+        },
+        {
+          "rule": "cta_present",
+          "passed": true,
+          "detail": "CTA found"
+        }
+      ],
+      "score": null,
+      "edited": false,
+      "publish_status": "draft",
+      "created_at": "2026-12-04T21:32:15.617652Z",
+      "updated_at": "2026-12-04T21:32:15.617652Z"
+    }
+  ]
+}
