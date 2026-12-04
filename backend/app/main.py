@@ -4,6 +4,7 @@ from app.core.config import settings
 from app.api.routes_health import router as health_router
 from app.api.routes_brands import router as brands_router
 from app.api.routes_campaigns import router as campaigns_router
+from app.api.routes_generation import router as generation_router
 
 app = FastAPI(title="DeepDraft API")
 
@@ -18,3 +19,4 @@ app.add_middleware(
 app.include_router(health_router, prefix="/api")
 app.include_router(brands_router, prefix="/api")
 app.include_router(campaigns_router, prefix="/api")
+app.include_router(generation_router, prefix="/api")
