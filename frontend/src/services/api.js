@@ -85,6 +85,59 @@ let _nextBrandId = 100
 let _nextCampaignId = 200
 let _nextRunId = 1000
 let _nextPostId = 5000
+let _nextAnnotationId = 9000
+
+// Clearly fake mock dataset posts for S8b offline development (VITE_USE_MOCK=true)
+const _datasetPosts = [
+  {
+    id: 901,
+    platform: 'instagram',
+    account_name: '@fake_chai_house',
+    text: 'Winter menu launches this Friday! Try our cardamom karak chai at any fake demo branch.',
+    url: 'https://example.com/fake-post/901',
+    has_media: true,
+    is_clean: true,
+  },
+  {
+    id: 902,
+    platform: 'x',
+    account_name: '@fake_lahore_books',
+    text: 'سردیوں کی نئی کتابیں اب ہمارے ڈیمو اسٹور پر دستیاب ہیں۔ اس ہفتے ضرور تشریف لائیں۔',
+    url: 'https://example.com/fake-post/902',
+    has_media: false,
+    is_clean: true,
+  },
+  {
+    id: 903,
+    platform: 'facebook',
+    account_name: 'Fake Biryani Corner',
+    text: 'Aap ki favourite chai kaunsi hai: kadak ya doodh patti? Comments mein batayen!',
+    url: 'https://example.com/fake-post/903',
+    has_media: false,
+    is_clean: true,
+  },
+  {
+    id: 904,
+    platform: 'linkedin',
+    account_name: 'Fake Tech Studio PK',
+    text: 'نئی ٹیم ممبرز کی بھرتی جاری ہے! We are hiring a Data Analyst in Islamabad (fake sample post).',
+    url: 'https://example.com/fake-post/904',
+    has_media: true,
+    is_clean: true,
+  },
+  {
+    id: 905,
+    platform: 'instagram',
+    account_name: '@fake_roastery_pk',
+    text: 'Store timings for our demo outlet: 10 AM to 10 PM, Monday to Saturday.',
+    url: 'https://example.com/fake-post/905',
+    has_media: false,
+    is_clean: true,
+  },
+]
+
+// Map: postId -> Set of annotator names who have labelled it in mock mode
+const _datasetAnnotations = new Map()
 
 // Helper to compute char_count per section 4
 function computeCharCount(text, hashtags) {
@@ -369,5 +422,78 @@ export const api = {
     })
 
     return lines.join('\n\n---\n\n')
+  },
+
+  // Dataset annotation — S8b
+  listDatasetPosts: async (annotator, limit) => {
+    if (USE_MOCK) {
+      await delay()
+      const filtered = _datasetPosts.filter((p) => {
+        if (!annotator) return true
+        const annotatedBy = _datasetAnnotations.get(p.id)
+        return !annotatedBy || !annotatedBy.has(annotator)
+      })
+      const sliced = limit !== undefined && limit !== null ? filtered.slice(0, Number(limit)) : filtered
+      return cloneDeep(sliced)
+    }
+    const params = new URLSearchParams()
+    if (annotator) params.set('annotator', annotator)
+    if (limit !== undefined && limit !== null) params.set('limit', String(limit))
+    const qs = params.toString()
+    return request(`/dataset/posts${qs ? `?${qs}` : ''}`)
+  },
+
+  annotatePost: async (id, body) => {
+    if (USE_MOCK) {
+      await delay(400)
+      const postId = Number(id)
+      const post = _datasetPosts.find((p) => p.id === postId)
+      if (!post) {
+        throw { status: 404, code: 'not_found', message: 'Dataset post not found' }
+      }
+      const annotator = body?.annotator
+      const annotatedBy = _datasetAnnotations.get(postId) || new Set()
+      if (annotator && annotatedBy.has(annotator)) {
+        throw {
+          status: 409,
+          code: 'already_annotated',
+          message: 'This post has already been annotated by this annotator',
+        }
+      }
+      if (annotator) annotatedBy.add(annotator)
+      _datasetAnnotations.set(postId, annotatedBy)
+      return {
+        id: _nextAnnotationId++,
+        post_id: postId,
+        annotator,
+        language_label: body?.language_label,
+        content_type: body?.content_type,
+        sentiment: body?.sentiment,
+        notes: body?.notes ?? null,
+        created_at: new Date().toISOString(),
+      }
+    }
+    return request(`/dataset/posts/${id}/annotate`, { method: 'POST', body })
+  },
+
+  datasetStats: async () => {
+    if (USE_MOCK) {
+      await delay(250)
+      const byAnnotator = { sohaib: 0, zebulun: 0, umair: 0, adjudicated: 0 }
+      for (const [, set] of _datasetAnnotations.entries()) {
+        for (const name of set) {
+          if (Object.prototype.hasOwnProperty.call(byAnnotator, name)) {
+            byAnnotator[name] += 1
+          }
+        }
+      }
+      const cleanPosts = _datasetPosts.length
+      return {
+        total_posts: cleanPosts,
+        clean_posts: cleanPosts,
+        by_annotator: byAnnotator,
+      }
+    }
+    return request('/dataset/stats')
   },
 }
