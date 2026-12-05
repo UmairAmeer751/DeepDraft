@@ -12,15 +12,15 @@ export const PLATFORM_LABELS = {
 }
 
 export const PLATFORM_COLORS = {
-  x: 'bg-gray-800 text-gray-100 border-gray-700',
-  linkedin: 'bg-blue-950 text-blue-200 border-blue-800',
-  instagram: 'bg-pink-950 text-pink-200 border-pink-800',
+  x: 'bg-surface-muted text-ink border-border-strong',
+  linkedin: 'bg-accent-tint text-accent border-accent-border',
+  instagram: 'bg-rose-50 text-rose-800 border-rose-200',
 }
 
 export const PLATFORM_BADGE = {
-  x: 'bg-gray-700 text-gray-200',
-  linkedin: 'bg-blue-700 text-blue-100',
-  instagram: 'bg-gradient-to-r from-pink-600 to-orange-500 text-white',
+  x: 'bg-ink text-white',
+  linkedin: 'bg-accent text-white',
+  instagram: 'bg-rose-700 text-white',
 }
 
 export const TONE_OPTIONS = [

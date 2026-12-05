@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api } from '../services/api'
+import Button from './Button'
 import ScoreBreakdown from './ScoreBreakdown'
 import { PLATFORM_LIMITS, PLATFORM_LABELS, PLATFORM_BADGE } from '../constants/platforms'
 
@@ -58,35 +59,41 @@ export default function PostCard({ post, onUpdate, onSimulatePublish }) {
   }
 
   return (
-    <div className={`rounded-xl border overflow-hidden ${platformBorder(post.platform)}`} data-testid="post-card">
+    <div
+      className="rounded-[var(--radius-card)] bg-surface border border-border shadow-[var(--shadow-card)] overflow-hidden"
+      data-testid="post-card"
+    >
       {/* Platform header */}
-      <div className={`flex items-center justify-between px-4 py-2.5 ${platformHeader(post.platform)}`}>
-        <div className="flex items-center gap-2">
-          <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${PLATFORM_BADGE[post.platform] ?? 'bg-gray-700 text-gray-200'}`}>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 bg-surface-muted/70 border-b border-border">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${PLATFORM_BADGE[post.platform] ?? 'bg-ink text-white'}`}>
             {PLATFORM_LABELS[post.platform] ?? post.platform.toUpperCase()}
           </span>
           {post.edited && (
-            <span className="text-xs px-2 py-0.5 bg-blue-900/40 text-blue-400 border border-blue-800/40 rounded-full">
+            <span className="text-xs font-medium px-2.5 py-0.5 bg-accent-tint text-accent border border-accent-border rounded-full">
               Edited
             </span>
           )}
           {post.publish_status === 'simulated' && (
-            <span className="text-xs px-2 py-0.5 bg-gray-700 text-gray-400 border border-gray-600 rounded-full" data-testid="simulated-badge">
+            <span
+              className="text-xs font-medium px-2.5 py-0.5 bg-surface text-ink-secondary border border-border-strong rounded-full"
+              data-testid="simulated-badge"
+            >
               SIMULATED — not posted to {PLATFORM_LABELS[post.platform]}
             </span>
           )}
         </div>
 
         {/* Format checks */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           {post.format_checks?.map((fc) => (
             <span
               key={fc.rule}
               title={fc.detail}
               className={`text-xs px-2 py-0.5 rounded-full border font-mono ${
                 fc.passed
-                  ? 'bg-emerald-900/30 text-emerald-400 border-emerald-800/40'
-                  : 'bg-red-900/30 text-red-400 border-red-800/40'
+                  ? 'bg-success-bg text-success border-success-border'
+                  : 'bg-danger-bg text-danger border-danger-border'
               }`}
             >
               {fc.detail}
@@ -96,7 +103,7 @@ export default function PostCard({ post, onUpdate, onSimulatePublish }) {
       </div>
 
       {/* Content */}
-      <div className="p-4 bg-gray-900">
+      <div className="p-5 bg-surface">
         {editing ? (
           <>
             <textarea
@@ -105,54 +112,60 @@ export default function PostCard({ post, onUpdate, onSimulatePublish }) {
               rows={6}
               dir={isUrdu ? 'rtl' : 'ltr'}
               lang={isUrdu ? 'ur' : undefined}
-              className={`w-full px-3 py-2.5 rounded-lg bg-gray-800 border ${
-                overLimit ? 'border-red-600' : 'border-gray-700'
-              } text-gray-100 placeholder-gray-600 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/50 resize-none transition-colors ${
+              className={`w-full px-3.5 py-2.5 rounded-[var(--radius-control)] bg-surface border ${
+                overLimit ? 'border-danger focus:ring-danger/25' : 'border-border-strong focus:ring-accent/25 focus:border-accent'
+              } text-ink placeholder:text-ink-muted text-sm focus:outline-none focus:ring-2 resize-none transition-colors ${
                 isUrdu ? 'urdu-text' : ''
               }`}
               data-testid="post-textarea"
             />
 
             {/* Character counter */}
-            <div className="flex items-center justify-between mt-1.5 mb-3">
+            <div className="flex items-center justify-between gap-3 mt-2 mb-3">
               <input
                 type="text"
                 value={editHashtags}
                 onChange={(e) => setEditHashtags(e.target.value)}
                 placeholder="#Hashtag1 #Hashtag2"
-                className="flex-1 mr-4 px-3 py-1.5 rounded-lg bg-gray-800 border border-gray-700 text-gray-300 text-xs focus:outline-none focus:ring-2 focus:ring-violet-500/50"
+                aria-label="Hashtags"
+                className="flex-1 px-3 py-1.5 rounded-[var(--radius-control)] bg-surface border border-border-strong text-ink text-xs focus:outline-none focus:ring-2 focus:ring-accent/25 focus:border-accent"
               />
               <span
-                className={`text-xs font-mono font-medium ${overLimit ? 'text-red-400' : 'text-gray-400'}`}
+                className={`text-xs font-mono font-semibold tabular-nums ${overLimit ? 'text-danger' : 'text-ink-muted'}`}
                 data-testid="char-counter"
+                data-over-limit={overLimit ? 'true' : 'false'}
               >
                 {charCount}/{limit}
               </span>
             </div>
 
-            {saveError && <p className="text-xs text-red-400 mb-2">{saveError}</p>}
+            {saveError && <p className="text-xs text-danger mb-2 font-medium">{saveError}</p>}
 
             <div className="flex gap-2">
-              <button
+              <Button
+                variant="primary"
+                size="sm"
                 onClick={handleSave}
-                disabled={saving || overLimit}
-                className="px-4 py-1.5 bg-violet-600 hover:bg-violet-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-medium rounded-lg transition-colors"
+                loading={saving}
+                disabled={overLimit}
               >
                 {saving ? 'Saving…' : 'Save'}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={handleCancel}
-                className="px-4 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs rounded-lg transition-colors"
+                className="bg-surface-muted hover:bg-border text-ink-secondary"
               >
                 Cancel
-              </button>
+              </Button>
             </div>
           </>
         ) : (
           <>
             {/* Post text */}
             <p
-              className={`text-gray-100 text-sm leading-relaxed whitespace-pre-wrap mb-3 ${isUrdu ? 'urdu-text text-right' : ''}`}
+              className={`text-ink text-sm leading-relaxed whitespace-pre-wrap mb-3 ${isUrdu ? 'urdu-text text-right text-base' : ''}`}
               dir={isUrdu ? 'rtl' : 'ltr'}
               lang={isUrdu ? 'ur' : undefined}
             >
@@ -163,7 +176,10 @@ export default function PostCard({ post, onUpdate, onSimulatePublish }) {
             {post.hashtags?.length > 0 && (
               <div className="flex flex-wrap gap-1.5 mb-4" dir={isUrdu ? 'rtl' : 'ltr'}>
                 {post.hashtags.map((tag) => (
-                  <span key={tag} className="text-xs text-violet-400 bg-violet-900/20 px-2 py-0.5 rounded-full border border-violet-800/30">
+                  <span
+                    key={tag}
+                    className="text-xs font-medium text-accent bg-accent-tint px-2.5 py-0.5 rounded-full border border-accent-border"
+                  >
                     {tag}
                   </span>
                 ))}
@@ -171,15 +187,17 @@ export default function PostCard({ post, onUpdate, onSimulatePublish }) {
             )}
 
             {/* Score summary + actions */}
-            <div className="flex items-center justify-between flex-wrap gap-3 pt-3 border-t border-gray-800">
+            <div className="flex items-center justify-between flex-wrap gap-3 pt-3.5 border-t border-border">
               {post.score && (
                 <button
+                  type="button"
                   onClick={() => setScoreOpen((v) => !v)}
-                  className="flex items-center gap-2 group"
+                  className="flex items-center gap-2 group rounded-lg px-1.5 py-1 -ml-1.5 hover:bg-surface-muted transition-colors"
                   data-testid="score-toggle"
+                  aria-expanded={scoreOpen}
                 >
                   <ScoreMeter total={post.score.total} />
-                  <span className="text-xs text-gray-500 group-hover:text-gray-300 transition-colors">
+                  <span className="text-xs text-ink-muted group-hover:text-ink transition-colors">
                     {scoreOpen ? 'Hide breakdown ↑' : 'View breakdown ↓'}
                   </span>
                 </button>
@@ -187,20 +205,23 @@ export default function PostCard({ post, onUpdate, onSimulatePublish }) {
 
               <div className="flex gap-2">
                 {post.publish_status !== 'simulated' && (
-                  <button
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     onClick={handlePublish}
-                    disabled={publishing}
-                    className="text-xs px-3 py-1.5 bg-gray-800 hover:bg-gray-700 disabled:opacity-50 text-gray-300 border border-gray-700 rounded-lg transition-colors"
+                    loading={publishing}
+                    className="text-ink-secondary"
                   >
                     {publishing ? 'Simulating…' : 'Simulate publish'}
-                  </button>
+                  </Button>
                 )}
-                <button
+                <Button
+                  variant="secondary"
+                  size="sm"
                   onClick={handleEdit}
-                  className="text-xs px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 border border-gray-700 rounded-lg transition-colors"
                 >
                   Edit
-                </button>
+                </Button>
               </div>
             </div>
           </>
@@ -209,7 +230,7 @@ export default function PostCard({ post, onUpdate, onSimulatePublish }) {
 
       {/* Score breakdown (expandable) */}
       {scoreOpen && post.score && !editing && (
-        <div className="border-t border-gray-800">
+        <div className="border-t border-border">
           <ScoreBreakdown score={post.score} />
         </div>
       )}
@@ -218,28 +239,10 @@ export default function PostCard({ post, onUpdate, onSimulatePublish }) {
 }
 
 function ScoreMeter({ total }) {
-  const color = total >= 80 ? 'text-emerald-400' : total >= 60 ? 'text-yellow-400' : 'text-red-400'
+  const color = total >= 80 ? 'text-success' : total >= 60 ? 'text-warning' : 'text-danger'
   return (
-    <span className={`text-sm font-bold ${color}`} data-testid="score-total">
+    <span className={`text-sm font-bold tabular-nums ${color}`} data-testid="score-total">
       {total}/100
     </span>
   )
-}
-
-function platformBorder(platform) {
-  const map = {
-    x: 'border-gray-700',
-    linkedin: 'border-blue-800/50',
-    instagram: 'border-pink-800/50',
-  }
-  return map[platform] ?? 'border-gray-700'
-}
-
-function platformHeader(platform) {
-  const map = {
-    x: 'bg-gray-800/80',
-    linkedin: 'bg-blue-950/60',
-    instagram: 'bg-pink-950/60',
-  }
-  return map[platform] ?? 'bg-gray-800/80'
 }

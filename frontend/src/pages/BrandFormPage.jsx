@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api } from '../services/api'
+import Button from '../components/Button'
 import TagInput from '../components/TagInput'
 import ExamplePostsEditor from '../components/ExamplePostsEditor'
 import Toast from '../components/Toast'
@@ -75,7 +76,10 @@ export default function BrandFormPage() {
   if (loading) {
     return (
       <div className="max-w-2xl mx-auto space-y-4 animate-pulse">
-        {[1, 2, 3, 4].map((i) => <div key={i} className="h-12 bg-gray-900 rounded-lg border border-gray-800" />)}
+        <div className="h-8 bg-border rounded-lg w-40" />
+        {[1, 2, 3, 4].map((i) => (
+          <div key={i} className="h-12 bg-surface/80 rounded-[var(--radius-control)] border border-border" />
+        ))}
       </div>
     )
   }
@@ -85,13 +89,19 @@ export default function BrandFormPage() {
       {toast && <Toast {...toast} onClose={() => setToast(null)} />}
 
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-white">{isEdit ? 'Edit brand' : 'New brand'}</h1>
-        <p className="text-gray-400 text-sm mt-1">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-ink">
+          {isEdit ? 'Edit brand' : 'New brand'}
+        </h1>
+        <p className="text-ink-secondary text-sm mt-1">
           {isEdit ? 'Update your brand voice and guidelines' : 'Set up brand voice, tone, and guidelines'}
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-6">
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className="space-y-6 p-6 sm:p-8 rounded-[var(--radius-card)] bg-surface/95 border border-border shadow-[var(--shadow-card)]"
+      >
         {/* Name */}
         <Field label="Brand name" required error={errors.name}>
           <input
@@ -130,8 +140,8 @@ export default function BrandFormPage() {
 
         {/* Tone chips */}
         <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">
-            Brand tone <span className="text-gray-500 font-normal">(select all that apply)</span>
+          <label className="block text-sm font-medium text-ink mb-2">
+            Brand tone <span className="text-ink-secondary font-normal text-xs">(select all that apply)</span>
           </label>
           <div className="flex flex-wrap gap-2">
             {TONE_OPTIONS.map((t) => {
@@ -143,10 +153,10 @@ export default function BrandFormPage() {
                   onClick={() =>
                     set('tone', active ? form.tone.filter((x) => x !== t) : [...form.tone, t])
                   }
-                  className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${
+                  className={`px-3.5 py-1.5 rounded-full text-sm font-medium border cursor-pointer transition-all duration-150 active:scale-[0.97] ${
                     active
-                      ? 'bg-violet-600/30 text-violet-300 border-violet-600/60'
-                      : 'bg-gray-900 text-gray-400 border-gray-700 hover:border-gray-500'
+                      ? 'bg-accent-tint text-accent border-accent-border shadow-2xs'
+                      : 'bg-surface text-ink-secondary border-border-strong hover:border-ink-muted hover:text-ink'
                   }`}
                 >
                   {t}
@@ -158,7 +168,7 @@ export default function BrandFormPage() {
 
         {/* Language preference */}
         <Field label="Language preference">
-          <div className="flex gap-3 flex-wrap">
+          <div className="flex gap-4 flex-wrap pt-0.5">
             {LANGUAGE_MODES.map((m) => (
               <label key={m.value} className="flex items-center gap-2 cursor-pointer">
                 <input
@@ -167,9 +177,9 @@ export default function BrandFormPage() {
                   value={m.value}
                   checked={form.language_preference === m.value}
                   onChange={() => set('language_preference', m.value)}
-                  className="accent-violet-500"
+                  className="accent-accent w-4 h-4"
                 />
-                <span className="text-sm text-gray-300">{m.label}</span>
+                <span className="text-sm text-ink">{m.label}</span>
               </label>
             ))}
           </div>
@@ -205,20 +215,12 @@ export default function BrandFormPage() {
 
         {/* Actions */}
         <div className="flex gap-3 pt-2">
-          <button
-            type="submit"
-            disabled={saving}
-            className="px-6 py-2.5 bg-violet-600 hover:bg-violet-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium rounded-lg transition-colors"
-          >
+          <Button type="submit" variant="primary" size="md" loading={saving}>
             {saving ? 'Saving…' : isEdit ? 'Update brand' : 'Create brand'}
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate('/brands')}
-            className="px-6 py-2.5 bg-gray-800 hover:bg-gray-700 text-gray-300 text-sm font-medium rounded-lg transition-colors"
-          >
+          </Button>
+          <Button type="button" variant="secondary" size="md" onClick={() => navigate('/brands')}>
             Cancel
-          </button>
+          </Button>
         </div>
       </form>
     </div>
@@ -228,19 +230,19 @@ export default function BrandFormPage() {
 function Field({ label, required, hint, error, children }) {
   return (
     <div>
-      <label className="block text-sm font-medium text-gray-300 mb-1.5">
+      <label className="block text-sm font-medium text-ink mb-1.5">
         {label}
-        {required && <span className="text-red-400 ml-1">*</span>}
-        {hint && <span className="text-gray-500 font-normal ml-2 text-xs">{hint}</span>}
+        {required && <span className="text-danger ml-1">*</span>}
+        {hint && <span className="text-ink-secondary font-normal ml-2 text-xs">{hint}</span>}
       </label>
       {children}
-      {error && <p className="mt-1.5 text-xs text-red-400">{error}</p>}
+      {error && <p className="mt-1.5 text-xs font-medium text-danger">{error}</p>}
     </div>
   )
 }
 
 function inputCls(error) {
-  return `w-full px-3 py-2.5 rounded-lg bg-gray-900 border ${
-    error ? 'border-red-600' : 'border-gray-700'
-  } text-gray-100 placeholder-gray-600 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-600 transition-colors`
+  return `w-full px-3.5 py-2.5 rounded-[var(--radius-control)] bg-surface border ${
+    error ? 'border-danger focus:ring-danger/25 focus:border-danger' : 'border-border-strong focus:ring-accent/25 focus:border-accent'
+  } text-ink placeholder:text-ink-muted text-sm focus:outline-none focus:ring-2 transition-colors`
 }

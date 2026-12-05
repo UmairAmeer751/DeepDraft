@@ -1,3 +1,5 @@
+import Button from './Button'
+
 /**
  * ExamplePostsEditor — repeater: platform dropdown + textarea, add/remove
  * Aim for 3–10 posts as per guide.
@@ -20,12 +22,13 @@ export default function ExamplePostsEditor({ posts = [], onChange }) {
   return (
     <div className="space-y-3">
       {posts.map((post, i) => (
-        <div key={i} className="rounded-lg bg-gray-900 border border-gray-700 p-3 space-y-2">
+        <div key={i} className="rounded-[var(--radius-control)] bg-surface-muted/70 border border-border p-3.5 space-y-2.5">
           <div className="flex items-center gap-2">
             <select
               value={post.platform}
               onChange={(e) => updatePost(i, 'platform', e.target.value)}
-              className="px-2.5 py-1.5 rounded-lg bg-gray-800 border border-gray-700 text-gray-300 text-xs focus:outline-none focus:ring-2 focus:ring-violet-500/50"
+              aria-label={`Example post ${i + 1} platform`}
+              className="px-2.5 py-1.5 rounded-lg bg-surface border border-border-strong text-ink text-xs font-medium focus:outline-none focus:ring-2 focus:ring-accent/25 focus:border-accent"
             >
               {PLATFORMS.map((p) => (
                 <option key={p} value={p}>
@@ -33,35 +36,37 @@ export default function ExamplePostsEditor({ posts = [], onChange }) {
                 </option>
               ))}
             </select>
-            <span className="flex-1 text-xs text-gray-500">Post #{i + 1}</span>
-            <button
-              type="button"
+            <span className="flex-1 text-xs text-ink-muted font-medium">Post #{i + 1}</span>
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => removePost(i)}
-              className="text-xs text-red-400/70 hover:text-red-400 transition-colors"
+              className="text-danger hover:text-danger hover:bg-danger-bg px-2 py-1"
             >
               Remove
-            </button>
+            </Button>
           </div>
           <textarea
             value={post.text}
             onChange={(e) => updatePost(i, 'text', e.target.value)}
             placeholder="Paste or type a real post from this brand…"
             rows={2}
-            className="w-full px-3 py-2 rounded-lg bg-gray-800 border border-gray-700 text-gray-100 placeholder-gray-600 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/50 resize-none transition-colors"
+            className="w-full px-3 py-2 rounded-lg bg-surface border border-border-strong text-ink placeholder:text-ink-muted text-sm focus:outline-none focus:ring-2 focus:ring-accent/25 focus:border-accent resize-none transition-colors"
           />
         </div>
       ))}
 
-      <button
-        type="button"
+      <Button
+        variant="secondary"
+        size="md"
         onClick={addPost}
-        className="w-full py-2 rounded-lg border border-dashed border-gray-700 hover:border-violet-700 text-gray-500 hover:text-gray-300 text-sm transition-colors"
+        className="w-full border-dashed border-border-strong hover:border-accent hover:bg-accent-tint/40 text-ink-secondary hover:text-accent shadow-none"
       >
         + Add example post
-      </button>
+      </Button>
 
       {posts.length > 0 && (
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-ink-muted">
           {posts.length}/10 posts · {posts.length < 3 ? `Add ${3 - posts.length} more for best results` : 'Good — the model learns better from more examples'}
         </p>
       )}

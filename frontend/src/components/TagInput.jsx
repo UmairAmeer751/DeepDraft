@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef } from 'react'
 
 /**
  * TagInput — reusable chip/tag input.
@@ -30,19 +30,20 @@ export default function TagInput({ tags = [], onChange, placeholder = 'Type and 
 
   return (
     <div
-      className="flex flex-wrap gap-1.5 px-3 py-2 rounded-lg bg-gray-900 border border-gray-700 min-h-[42px] cursor-text focus-within:ring-2 focus-within:ring-violet-500/50 focus-within:border-violet-600 transition-colors"
+      className="flex flex-wrap gap-1.5 px-3 py-2 rounded-[var(--radius-control)] bg-surface border border-border-strong min-h-[42px] cursor-text focus-within:ring-2 focus-within:ring-accent/25 focus-within:border-accent transition-colors"
       onClick={() => inputRef.current?.focus()}
     >
       {tags.map((tag) => (
         <span
           key={tag}
-          className="flex items-center gap-1 text-xs px-2 py-0.5 bg-gray-700 text-gray-200 rounded-full"
+          className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-0.5 bg-surface-muted text-ink border border-border rounded-full"
         >
           {tag}
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); removeTag(tag) }}
-            className="text-gray-400 hover:text-white transition-colors"
+            aria-label={`Remove ${tag}`}
+            className="text-ink-muted hover:text-ink transition-colors"
           >
             ×
           </button>
@@ -56,7 +57,7 @@ export default function TagInput({ tags = [], onChange, placeholder = 'Type and 
         onKeyDown={handleKeyDown}
         onBlur={() => input && addTag(input)}
         placeholder={tags.length === 0 ? placeholder : ''}
-        className="flex-1 min-w-[120px] bg-transparent text-gray-100 text-sm placeholder-gray-600 outline-none"
+        className="flex-1 min-w-[120px] bg-transparent text-ink text-sm placeholder:text-ink-muted outline-none"
       />
     </div>
   )
