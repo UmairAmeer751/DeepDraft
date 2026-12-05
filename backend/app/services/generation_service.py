@@ -17,6 +17,7 @@ from app.services.format_rules import (
 )
 from app.services.language_detect import detect_language
 from app.services.llm.base import POSTS_RESPONSE_SCHEMA, ProviderError
+from app.services.scoring import score_post
 
 
 class CampaignNotFound(Exception):
@@ -199,7 +200,16 @@ def generate_for_campaign(
                 "hashtags": hashtags,
                 "char_count": char_count(text, hashtags),
                 "format_checks": checks,
-                "score": None,
+                "score": score_post(
+                    text,
+                    hashtags,
+                    checks,
+                    mode,
+                    detect_language(text),
+                    cta,
+                    campaign.key_message,
+                    [ex.text for ex in campaign.brand.examples],
+                ),
             }
         )
 
