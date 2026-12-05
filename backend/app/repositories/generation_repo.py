@@ -162,3 +162,30 @@ def add_revision(
     except Exception:
         db.rollback()
         raise
+
+
+_ALLOWED_PUBLISH_STATUSES = {"draft", "simulated"}
+
+
+def set_publish_status(
+    db: Session,
+    post_id: int,
+    publish_status: str,
+) -> GeneratedPost | None:
+    """Update a generated post's publish_status ('draft' or 'simulated') without altering edited."""
+    if publish_status not in _ALLOWED_PUBLISH_STATUSES:
+        raise ValueError(
+            f"Unsupported publish_status {publish_status!r}; expected one of {sorted(_ALLOWED_PUBLISH_STATUSES)}"
+        )
+    try:
+        post = db.get(GeneratedPost, post_id)
+        if post is None:
+            return None
+
+        post.publish_status = publish_status
+        db.commit()
+        db.refresh(post)
+        return post
+    except Exception:
+        db.rollback()
+        raise
