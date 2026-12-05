@@ -82,7 +82,7 @@ def test_generate_success_with_mock_provider(client, db_session):
     }
     for post in posts:
         assert post["publish_status"] == "draft"
-        assert post["score"] is None
+        assert post["score"]["status"] == "experimental" and len(post["score"]["dimensions"]) == 5
         check_rules = {c["rule"] for c in post["format_checks"]}
         assert expected_rules.issubset(check_rules)
 
