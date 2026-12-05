@@ -35,14 +35,25 @@ export default function DashboardPage() {
       <div className="flex items-center gap-3 px-4 py-3 rounded-[var(--radius-card)] bg-surface/95 border border-border shadow-[var(--shadow-card)]">
         {health ? (
           <>
-            <span className="w-2.5 h-2.5 rounded-full bg-success animate-pulse shrink-0" aria-hidden="true" />
+            <span
+              className={
+                import.meta.env.VITE_USE_MOCK === 'true'
+                  ? 'w-2.5 h-2.5 rounded-full bg-warning shrink-0'
+                  : 'w-2.5 h-2.5 rounded-full bg-success animate-pulse shrink-0'
+              }
+              aria-hidden="true"
+            />
             <span className="text-sm text-ink-secondary">
-              Backend <span className="text-success font-semibold">online</span>
-              {health.db && (
-                <span className="text-ink-muted ml-2">· DB: {health.db}</span>
+              Backend{' '}
+              {import.meta.env.VITE_USE_MOCK === 'true' ? (
+                <span className="text-warning font-semibold">
+                  mock mode (sample data, no real backend)
+                </span>
+              ) : (
+                <span className="text-success font-semibold">online</span>
               )}
-              {import.meta.env.VITE_USE_MOCK === 'true' && (
-                <span className="text-ink-muted ml-2">· mock mode</span>
+              {health.db && import.meta.env.VITE_USE_MOCK !== 'true' && (
+                <span className="text-ink-muted ml-2">· DB: {health.db}</span>
               )}
             </span>
           </>
