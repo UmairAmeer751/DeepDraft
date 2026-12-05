@@ -7,6 +7,7 @@ from app.api.routes_campaigns import router as campaigns_router
 from app.api.routes_export import router as export_router
 from app.api.routes_generation import router as generation_router
 from app.api.routes_publish import router as publish_router
+from app.api.routes_posts import router as posts_router
 from app.api.routes_dataset import router as dataset_router
 
 app = FastAPI(title="DeepDraft API")
@@ -25,4 +26,5 @@ app.include_router(campaigns_router, prefix="/api")
 app.include_router(generation_router, prefix="/api")
 app.include_router(export_router, prefix="/api")
 app.include_router(publish_router, prefix="/api")
+app.include_router(posts_router, prefix="/api")
 app.include_router(dataset_router, prefix="/api")
