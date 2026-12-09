@@ -45,7 +45,9 @@ Our own errors:
 |---|---|---|
 | 404 | `not_found` | Unknown brand, campaign or post id |
 | 409 | `conflict` | Duplicate (e.g. same annotator labels the same post twice) |
-| 502 | `timeout`, `rate_limited`, `auth_failed`, `invalid_response`, `unavailable` | LLM provider failure (run is still saved as `failed`) |
+| 502 | `timeout`, `rate_limited`, `auth_failed`, `invalid_response`, `unavailable` | LLM provider
+| 500 | `internal_error` | Unexpected server error (details only in backend logs) |
+| 503 | `database_unavailable` | PostgreSQL cannot be reached | failure (run is still saved as `failed`) |
 
 FastAPI's own validation errors (HTTP 422) keep FastAPI's shape — the frontend must handle both:
 
@@ -391,3 +393,4 @@ Umair copies these into `frontend/src/mocks/` and builds against them while `VIT
 | Version | Date | Change | By |
 |---|---|---|---|
 | v1 | 22 Nov 2026 | Initial draft | Zebulun |
+| v1.1 | 6 Dec 2026 | Added 500 internal_error and 503 database_unavailable error codes | Zebulun |

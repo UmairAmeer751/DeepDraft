@@ -68,7 +68,15 @@ def _campaign_view(campaign, platforms: list[str] | None = None) -> SimpleNamesp
 
 
 def _call(provider, prompt: str) -> dict[str, _LLMPost]:
-    raw = provider.generate(prompt, POSTS_RESPONSE_SCHEMA)
+    try:
+        raw = provider.generate(prompt, POSTS_RESPONSE_SCHEMA)
+    except ProviderError:
+        raise
+    except Exception as exc:
+        raise ProviderError(
+            "unavailable",
+            f"Unexpected provider error: {type(exc).__name__}",
+        ) from exc
     try:
         parsed = _LLMOutput.model_validate_json(raw)
     except (ValidationError, ValueError) as exc:
