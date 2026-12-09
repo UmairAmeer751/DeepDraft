@@ -106,16 +106,19 @@ export default function LandingPage() {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (!entry.isIntersecting) return
           const el = entry.target
-          el.classList.add('is-in')
-          const counter = el.querySelector('[data-count]')
-          if (counter && !counter.dataset.counted) {
-            counter.dataset.counted = 'true'
-            const target = Number(counter.dataset.count)
-            if (Number.isFinite(target)) animateCount(counter, target)
+          if (entry.isIntersecting) {
+            el.classList.add('is-in')
+            const counter = el.querySelector('[data-count]')
+            if (counter && !counter.dataset.counted) {
+              counter.dataset.counted = 'true'
+              const target = Number(counter.dataset.count)
+              if (Number.isFinite(target)) animateCount(counter, target)
+            }
+          } else {
+            el.classList.remove('is-in')
+            el.dataset.from = entry.boundingClientRect.top <= 0 ? 'top' : 'bottom'
           }
-          observer.unobserve(el)
         })
       },
       { threshold: 0.15, rootMargin: '0px 0px -40px 0px' }
