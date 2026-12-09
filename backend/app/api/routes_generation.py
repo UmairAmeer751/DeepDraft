@@ -21,14 +21,21 @@ def get_llm_provider():
     try:
         return get_provider()
     except ProviderError as exc:
-        class _FailingProvider:
-            name = settings.LLM_PROVIDER
-            model = settings.LLM_MODEL or "unset"
+        error = exc
+    except ValueError:
+        error = ProviderError(
+            "unavailable",
+            f"Unknown LLM_PROVIDER '{settings.LLM_PROVIDER}'",
+        )
 
-            def generate(self, prompt: str, response_schema: dict | None = None) -> str:
-                raise exc
+    class _FailingProvider:
+        name = settings.LLM_PROVIDER
+        model = settings.LLM_MODEL or "unset"
 
-        return _FailingProvider()
+        def generate(self, prompt: str, response_schema: dict | None = None) -> str:
+            raise error
+
+    return _FailingProvider()
 
 
 @router.post("/{campaign_id}/generate", response_model=GenerationRun)
