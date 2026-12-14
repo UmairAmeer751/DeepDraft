@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { api } from '../services/api'
+import Button from '../components/Button'
+import ErrorCard from '../components/ErrorCard'
 
 const BATCH_LIMIT = 50
 
@@ -124,11 +126,11 @@ function computeRemainingCount(stats, annotator, queueLength) {
 
 function platformBadgeStyle(platform) {
   const key = (platform || '').toLowerCase()
-  if (key === 'instagram') return 'bg-pink-500/15 text-pink-300 border-pink-500/30'
-  if (key === 'x' || key === 'twitter') return 'bg-sky-500/15 text-sky-300 border-sky-500/30'
-  if (key === 'facebook') return 'bg-blue-500/15 text-blue-300 border-blue-500/30'
-  if (key === 'linkedin') return 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30'
-  return 'bg-gray-800 text-gray-300 border-gray-700'
+  if (key === 'instagram') return 'bg-rose-50 text-rose-800 border-rose-200'
+  if (key === 'x' || key === 'twitter') return 'bg-surface-muted text-ink border-border-strong'
+  if (key === 'facebook') return 'bg-blue-50 text-blue-800 border-blue-200'
+  if (key === 'linkedin') return 'bg-accent-tint text-accent border-accent-border'
+  return 'bg-surface-muted text-ink-secondary border-border-strong'
 }
 
 export default function AnnotatePage() {
@@ -287,14 +289,16 @@ export default function AnnotatePage() {
       {/* Header & annotator picker */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white">Dataset annotation</h1>
-          <p className="text-sm text-gray-400 mt-1">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-ink">
+            Dataset annotation
+          </h1>
+          <p className="text-sm text-ink-secondary mt-1">
             {sessionLabelled} labelled this session, {remainingCount} clean posts remaining for you
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <label htmlFor="annotator-select" className="text-xs font-medium text-gray-400">
+        <div className="flex flex-wrap items-center gap-3">
+          <label htmlFor="annotator-select" className="text-xs font-medium text-ink-secondary">
             Annotator
           </label>
           <select
@@ -302,7 +306,7 @@ export default function AnnotatePage() {
             value={annotator}
             onChange={(e) => setAnnotator(e.target.value)}
             disabled={saving}
-            className="bg-gray-900 border border-gray-700 text-gray-100 text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500"
+            className="px-3.5 py-2 rounded-[var(--radius-control)] bg-surface border border-border-strong text-ink text-sm focus:outline-none focus:ring-2 focus:ring-accent/25 focus:border-accent transition-colors disabled:opacity-50"
           >
             {ANNOTATORS.map((a) => (
               <option key={a.value} value={a.value}>
@@ -311,58 +315,59 @@ export default function AnnotatePage() {
             ))}
           </select>
 
-          <button
+          <Button
             type="button"
+            variant="secondary"
+            size="sm"
             onClick={() => setGuideOpen((v) => !v)}
-            className="px-3 py-2 text-xs font-medium rounded-lg border border-gray-700 bg-gray-900 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors"
           >
             {guideOpen ? 'Hide label guide' : 'Label guide'}
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Collapsible label guide panel */}
       {guideOpen && (
-        <section className="rounded-xl border border-gray-800 bg-gray-900/90 p-5 space-y-4 text-sm text-gray-300">
+        <section className="rounded-[var(--radius-card)] border border-border bg-surface/95 shadow-[var(--shadow-card)] p-5 space-y-4 text-sm text-ink-secondary">
           <div className="flex items-center justify-between">
-            <h2 className="font-semibold text-white">Label guide (v1.0)</h2>
-            <span className="text-xs text-gray-500">docs/LABEL_GUIDE.md</span>
+            <h2 className="font-semibold text-ink">Label guide (v1.0)</h2>
+            <span className="text-xs text-ink-muted">docs/LABEL_GUIDE.md</span>
           </div>
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-ink-secondary">
             Label one post at a time using only the post text, platform, and media flag. Ignore
             emojis, hashtags, URLs, and @mentions when deciding the language.
           </p>
           <div className="grid gap-4 md:grid-cols-3 text-xs">
             <div>
-              <h3 className="font-semibold text-violet-300 mb-1.5">language_label</h3>
-              <ul className="space-y-1 text-gray-400">
+              <h3 className="font-semibold text-accent mb-1.5">language_label</h3>
+              <ul className="space-y-1 text-ink-secondary">
                 {LANGUAGE_OPTIONS.map((o) => (
                   <li key={o.value}>
-                    <span className="text-gray-200 font-mono">{o.value}</span>: {o.hint}
+                    <span className="text-ink font-mono font-medium">{o.value}</span>: {o.hint}
                   </li>
                 ))}
               </ul>
             </div>
             <div>
-              <h3 className="font-semibold text-violet-300 mb-1.5">content_type</h3>
-              <p className="text-gray-500 mb-1.5">
+              <h3 className="font-semibold text-accent mb-1.5">content_type</h3>
+              <p className="text-ink-muted mb-1.5">
                 Priority: hiring_corporate &gt; event &gt; festive &gt; promotional &gt;
                 engagement_question &gt; informational &gt; other
               </p>
-              <ul className="space-y-1 text-gray-400">
+              <ul className="space-y-1 text-ink-secondary">
                 {CONTENT_TYPE_OPTIONS.map((o) => (
                   <li key={o.value}>
-                    <span className="text-gray-200 font-mono">{o.value}</span>: {o.hint}
+                    <span className="text-ink font-mono font-medium">{o.value}</span>: {o.hint}
                   </li>
                 ))}
               </ul>
             </div>
             <div>
-              <h3 className="font-semibold text-violet-300 mb-1.5">sentiment</h3>
-              <ul className="space-y-1 text-gray-400">
+              <h3 className="font-semibold text-accent mb-1.5">sentiment</h3>
+              <ul className="space-y-1 text-ink-secondary">
                 {SENTIMENT_OPTIONS.map((o) => (
                   <li key={o.value}>
-                    <span className="text-gray-200 font-mono">{o.value}</span>: {o.hint}
+                    <span className="text-ink font-mono font-medium">{o.value}</span>: {o.hint}
                   </li>
                 ))}
               </ul>
@@ -375,13 +380,13 @@ export default function AnnotatePage() {
       {notice && (
         <div
           role="status"
-          className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200 flex items-center justify-between"
+          className="rounded-[var(--radius-control)] border border-warning-border bg-warning-bg px-4 py-2.5 text-sm text-warning flex items-center justify-between"
         >
           <span>{notice}</span>
           <button
             type="button"
             onClick={() => setNotice(null)}
-            className="text-xs text-amber-300 hover:text-white ml-4"
+            className="text-xs font-medium text-warning hover:underline ml-4 cursor-pointer"
           >
             Dismiss
           </button>
@@ -390,51 +395,42 @@ export default function AnnotatePage() {
 
       {/* Loading state */}
       {loading && (
-        <div className="flex flex-col items-center justify-center py-24 rounded-xl border border-gray-800 bg-gray-900">
-          <div className="w-8 h-8 border-2 border-violet-500 border-t-transparent rounded-full animate-spin mb-3" />
-          <p className="text-sm text-gray-400">Loading next post...</p>
+        <div className="flex flex-col items-center justify-center py-24 rounded-[var(--radius-card)] border border-border bg-surface/95 shadow-[var(--shadow-card)]">
+          <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin mb-3" />
+          <p className="text-sm text-ink-secondary">Loading next post...</p>
         </div>
       )}
 
       {/* Load error state */}
       {!loading && loadError && (
-        <div className="rounded-xl border border-red-500/30 bg-red-950/30 p-6 space-y-3">
-          <h2 className="text-base font-semibold text-red-200">
-            {loadError.status === 404
-              ? 'Dataset endpoint not found (404)'
-              : 'Could not load posts'}
-          </h2>
-          <p className="text-sm text-red-300/90">
-            {loadError.status === 404
-              ? 'The requested dataset resource could not be found. Check that the backend dataset routes are available.'
-              : loadError.message}
-          </p>
-          <button
-            type="button"
-            onClick={() => loadQueue(annotator)}
-            className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-sm font-medium transition-colors"
-          >
-            Retry
-          </button>
-        </div>
+        <ErrorCard
+          message={
+            loadError.status === 404
+              ? 'Dataset endpoint not found (404). The requested dataset resource could not be found. Check that the backend dataset routes are available.'
+              : loadError.message
+          }
+          onRetry={() => loadQueue(annotator)}
+        />
       )}
 
       {/* Empty state */}
       {!loading && !loadError && !currentPost && (
-        <div className="text-center py-20 rounded-xl border border-dashed border-gray-800 bg-gray-900/40 px-6">
-          <h2 className="text-lg font-medium text-gray-200">
+        <div className="text-center py-20 rounded-[var(--radius-card)] border border-dashed border-border-strong bg-surface/95 shadow-[var(--shadow-card)] px-6">
+          <h2 className="text-lg font-semibold text-ink">
             No posts left to label for this annotator
           </h2>
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-sm text-ink-secondary mt-1">
             Switch annotator above or refresh to check for newly added posts.
           </p>
-          <button
+          <Button
             type="button"
+            variant="secondary"
+            size="md"
             onClick={() => loadQueue(annotator)}
-            className="mt-5 px-4 py-2 rounded-lg border border-gray-700 bg-gray-900 hover:bg-gray-800 text-sm text-gray-200 transition-colors"
+            className="mt-5"
           >
             Refresh
-          </button>
+          </Button>
         </div>
       )}
 
@@ -442,7 +438,7 @@ export default function AnnotatePage() {
       {!loading && !loadError && currentPost && (
         <form onSubmit={handleSave} className="space-y-6">
           {/* Post card (strictly no likes, comments, shares, or follower counts) */}
-          <article className="rounded-xl border border-gray-800 bg-gray-900 p-6 space-y-4">
+          <article className="rounded-[var(--radius-card)] border border-border bg-surface/95 shadow-[var(--shadow-card)] p-5 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 flex-wrap">
                 <span
@@ -452,9 +448,9 @@ export default function AnnotatePage() {
                 >
                   {currentPost.platform || 'unknown'}
                 </span>
-                <span className="text-sm font-medium text-gray-200">{accountName}</span>
+                <span className="text-sm font-medium text-ink">{accountName}</span>
                 {typeof currentPost.has_media === 'boolean' && (
-                  <span className="px-2 py-0.5 rounded text-xs bg-gray-800 text-gray-400 border border-gray-700">
+                  <span className="px-2 py-0.5 rounded-full text-xs bg-surface-muted text-ink-secondary border border-border">
                     {currentPost.has_media ? 'Has media' : 'Text only'}
                   </span>
                 )}
@@ -465,21 +461,21 @@ export default function AnnotatePage() {
                   href={postUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs font-medium text-violet-400 hover:text-violet-300 underline underline-offset-2"
+                  className="text-xs font-medium text-accent hover:text-accent-hover underline underline-offset-2"
                 >
                   Original post ↗
                 </a>
               ) : (
-                <span className="text-xs text-gray-500">No original link</span>
+                <span className="text-xs text-ink-muted">No original link</span>
               )}
             </div>
 
-            <div className="rounded-lg bg-gray-950/70 border border-gray-800 p-4">
+            <div className="rounded-[var(--radius-control)] bg-surface-muted border border-border p-4">
               <p
                 dir={isUrdu ? 'rtl' : undefined}
                 lang={isUrdu ? 'ur' : undefined}
                 style={isUrdu ? { fontFamily: "'Noto Nastaliq Urdu', serif" } : undefined}
-                className={`whitespace-pre-wrap break-words text-gray-100 ${
+                className={`whitespace-pre-wrap break-words text-ink ${
                   isUrdu ? 'text-lg leading-[2.2] text-right' : 'text-base leading-relaxed'
                 }`}
               >
@@ -490,37 +486,42 @@ export default function AnnotatePage() {
 
           {/* Save error card */}
           {saveError && (
-            <div className="rounded-xl border border-red-500/30 bg-red-950/30 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div
+              role="alert"
+              className="rounded-[var(--radius-card)] border border-danger-border bg-danger-bg p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+            >
               <div>
-                <p className="text-sm font-medium text-red-200">
+                <p className="text-sm font-semibold text-danger">
                   {saveError.status === 404 ? 'Post not found (404)' : 'Failed to save annotation'}
                 </p>
-                <p className="text-xs text-red-300/90 mt-0.5">{saveError.message}</p>
+                <p className="text-xs text-danger/90 mt-0.5">{saveError.message}</p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 {saveError.status === 404 ? (
-                  <button
+                  <Button
                     type="button"
+                    variant="danger"
+                    size="sm"
                     onClick={handleSkipMissing}
-                    className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-medium"
                   >
                     Skip to next post
-                  </button>
+                  </Button>
                 ) : (
-                  <button
+                  <Button
                     type="submit"
+                    variant="danger"
+                    size="sm"
                     disabled={!canSave}
-                    className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-medium disabled:opacity-50"
                   >
                     Retry
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
           )}
 
           {/* Label groups */}
-          <div className="rounded-xl border border-gray-800 bg-gray-900 p-6 space-y-6">
+          <div className="rounded-[var(--radius-card)] border border-border bg-surface/95 shadow-[var(--shadow-card)] p-5 sm:p-6 space-y-6">
             <RadioGroup
               name="language_label"
               title="1. Language (language_label)"
@@ -549,7 +550,7 @@ export default function AnnotatePage() {
             />
 
             <div>
-              <label htmlFor="annotation-notes" className="block text-sm font-medium text-gray-200 mb-2">
+              <label htmlFor="annotation-notes" className="block text-sm font-medium text-ink mb-2">
                 Notes (optional)
               </label>
               <textarea
@@ -558,23 +559,25 @@ export default function AnnotatePage() {
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Doubts, 'exclude', reason for 'other', sarcasm..."
-                className="w-full rounded-lg border border-gray-700 bg-gray-950 px-3 py-2 text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                className="w-full rounded-[var(--radius-control)] border border-border-strong bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-accent/25 focus:border-accent transition-colors"
               />
             </div>
 
-            <div className="flex items-center justify-between pt-2 border-t border-gray-800">
-              <span className="text-xs text-gray-500">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border">
+              <span className="text-xs text-ink-secondary">
                 {languageLabel && contentType && sentiment
                   ? 'Ready to save'
                   : 'Select all three labels to continue'}
               </span>
-              <button
+              <Button
                 type="submit"
+                variant="primary"
+                size="md"
                 disabled={!canSave}
-                className="px-5 py-2.5 rounded-lg bg-violet-600 hover:bg-violet-500 disabled:bg-gray-800 disabled:text-gray-500 disabled:cursor-not-allowed text-white text-sm font-medium transition-colors"
+                loading={saving}
               >
                 {saving ? 'Saving...' : 'Save & next'}
-              </button>
+              </Button>
             </div>
           </div>
         </form>
@@ -586,17 +589,17 @@ export default function AnnotatePage() {
 function RadioGroup({ name, title, options, value, onChange, columns }) {
   return (
     <fieldset>
-      <legend className="text-sm font-medium text-gray-200 mb-2.5">{title}</legend>
+      <legend className="text-sm font-medium text-ink mb-2.5">{title}</legend>
       <div className={`grid grid-cols-1 ${columns} gap-2.5`}>
         {options.map((opt) => {
           const selected = value === opt.value
           return (
             <label
               key={opt.value}
-              className={`flex items-start gap-2.5 rounded-lg border p-3 cursor-pointer transition-colors ${
+              className={`flex items-start gap-2.5 rounded-[var(--radius-control)] border p-3 cursor-pointer transition-colors ${
                 selected
-                  ? 'border-violet-500 bg-violet-600/15 text-white'
-                  : 'border-gray-800 bg-gray-950/60 text-gray-300 hover:border-gray-700'
+                  ? 'border-accent-border bg-accent-tint text-ink'
+                  : 'border-border-strong bg-surface text-ink hover:border-ink-muted hover:bg-surface-muted/60'
               }`}
             >
               <input
@@ -605,11 +608,11 @@ function RadioGroup({ name, title, options, value, onChange, columns }) {
                 value={opt.value}
                 checked={selected}
                 onChange={() => onChange(opt.value)}
-                className="mt-0.5 accent-violet-500 shrink-0"
+                className="mt-0.5 accent-accent shrink-0"
               />
               <span className="min-w-0">
                 <span className="block text-sm font-medium">{opt.label}</span>
-                <span className="block text-xs text-gray-400 mt-0.5">{opt.hint}</span>
+                <span className="block text-xs text-ink-secondary mt-0.5">{opt.hint}</span>
               </span>
             </label>
           )
